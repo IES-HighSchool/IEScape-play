@@ -1,133 +1,220 @@
-<!DOCTYPE html>
-<html lang="en-us">
+<!doctype html>
+<html lang="ko">
   <head>
     <meta charset="utf-8">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Unity Web Player | IEScape</title>
-    <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css">
-  </head>
-  <body>
-    <div id="unity-container" class="unity-desktop">
-      <canvas id="unity-canvas" width=960 height=600 tabindex="-1"></canvas>
-      <div id="unity-loading-bar">
-        <div id="unity-logo"></div>
-        <div id="unity-progress-bar-empty">
-          <div id="unity-progress-bar-full"></div>
-        </div>
-      </div>
-      <div id="unity-warning"> </div>
-      <div id="unity-footer">
-        <div id="unity-logo-title-footer"></div>
-        <div id="unity-fullscreen-button"></div>
-        <div id="unity-build-title">IEScape</div>
-      </div>
-    </div>
-    <script>
-      var canvas = document.querySelector("#unity-canvas");
-
-      // Shows a temporary message banner/ribbon for a few seconds, or
-      // a permanent error message on top of the canvas if type=='error'.
-      // If type=='warning', a yellow highlight color is used.
-      // Modify or remove this function to customize the visually presented
-      // way that non-critical warnings and error messages are presented to the
-      // user.
-      function unityShowBanner(msg, type) {
-        var warningBanner = document.querySelector("#unity-warning");
-        function updateBannerVisibility() {
-          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
-        }
-        var div = document.createElement('div');
-        div.innerHTML = msg;
-        warningBanner.appendChild(div);
-        if (type == 'error') div.style = 'background: red; padding: 10px;';
-        else {
-          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
-          setTimeout(function() {
-            warningBanner.removeChild(div);
-            updateBannerVisibility();
-          }, 5000);
-        }
-        updateBannerVisibility();
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0a0e16">
+    <title>IEScape</title>
+    <link rel="icon" href="data:,">
+    <style>
+      :root {
+        color-scheme: dark;
+        --page: #0a0e16;
+        --panel: #121a27;
+        --border: #303b4d;
+        --text: #e9edf5;
+        --muted: #b3bfd1;
+        --accent: #d6b483;
+        font-family: system-ui, "Malgun Gothic", sans-serif;
       }
 
-      var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/WebGL.loader.js";
-      var config = {
-        arguments: [],
-        dataUrl: buildUrl + "/WebGL.data.unityweb",
-        frameworkUrl: buildUrl + "/WebGL.framework.js.unityweb",
-        codeUrl: buildUrl + "/WebGL.wasm.unityweb",
+      * { box-sizing: border-box; }
+      [hidden] { display: none; }
+
+      body {
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0;
+        padding: clamp(12px, 3vw, 28px);
+        display: grid;
+        place-items: center;
+        background: var(--page);
+        color: var(--text);
+      }
+
+      main {
+        width: min(100%, 1152px);
+        width: min(100%, 1152px, max(320px, calc((100dvh - 108px) * 1.6)));
+      }
+
+      .game-actions {
+        min-height: 44px;
+        display: flex;
+        justify-content: flex-end;
+        align-items: flex-start;
+      }
+
+      button {
+        padding: 0.45rem 0.8rem;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--panel);
+        color: var(--text);
+        font: inherit;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      button:hover { border-color: var(--muted); }
+      button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+      .game-frame {
+        position: relative;
+        aspect-ratio: 960 / 600;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #080c13;
+      }
+
+      main.is-expanded {
+        --viewport-width: calc(100vw - 24px);
+        --viewport-height: calc(100dvh - 68px);
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        display: grid;
+        grid-template-rows: 44px minmax(0, 1fr);
+        width: 100%;
+        height: 100%;
+        padding: 12px;
+        background: var(--page);
+      }
+
+      .is-expanded .game-frame {
+        display: grid;
+        place-items: center;
+        aspect-ratio: auto;
+        border: 0;
+        border-radius: 0;
+      }
+
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        background: #080c13;
+      }
+
+      .is-expanded canvas {
+        width: min(var(--viewport-width), calc(var(--viewport-height) * 1.6));
+        height: min(var(--viewport-height), calc(var(--viewport-width) * 0.625));
+      }
+
+      .game-loading {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 0.75rem;
+        padding: 1rem;
+        background: #080c13;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .game-loading[hidden] { display: none; }
+      .game-loading p { margin: 0; }
+      progress { width: min(48vw, 15rem); height: 0.4rem; accent-color: var(--accent); }
+      .game-error { margin: 0.75rem 0 0; color: #f0b8b0; }
+    </style>
+  </head>
+  <body>
+    <main id="game-shell" aria-label="IEScape">
+      <div class="game-actions">
+        <button id="fullscreen-button" type="button" aria-pressed="false" hidden>전체 화면</button>
+      </div>
+      <div class="game-frame">
+        <canvas id="unity-canvas" width="960" height="600" tabindex="-1" aria-label="IEScape 게임 화면"></canvas>
+        <div id="loading" class="game-loading" role="status">
+          <p>게임 불러오는 중</p>
+          <progress id="loading-progress" max="1" value="0" aria-label="게임 로딩 진행률"></progress>
+        </div>
+      </div>
+      <p id="game-error" class="game-error" role="alert" hidden></p>
+      <noscript><p class="game-error">게임을 실행하려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+    </main>
+    <script>
+      const canvas = document.getElementById("unity-canvas");
+      const shell = document.getElementById("game-shell");
+      const loading = document.getElementById("loading");
+      const progress = document.getElementById("loading-progress");
+      const fullscreen = document.getElementById("fullscreen-button");
+      const error = document.getElementById("game-error");
+      const buildUrl = "Build";
+
+      function showNotice(message) {
+        error.hidden = false;
+        error.textContent = message;
+      }
+
+      function showError(message) {
+        loading.hidden = true;
+        showNotice("게임을 불러오지 못했습니다. 페이지를 새로고침해 주세요.");
+        console.error(message);
+      }
+
+      function setExpanded(expanded) {
+        shell.classList.toggle("is-expanded", expanded);
+        fullscreen.textContent = expanded ? "전체 화면 닫기" : "전체 화면";
+        fullscreen.setAttribute("aria-pressed", String(expanded));
+      }
+
+      fullscreen.addEventListener("click", async () => {
+        if (shell.classList.contains("is-expanded")) {
+          if (document.fullscreenElement === shell) await document.exitFullscreen();
+          setExpanded(false);
+          return;
+        }
+
+        setExpanded(true);
+        if (document.fullscreenEnabled && shell.requestFullscreen) {
+          await shell.requestFullscreen().catch(() => {
+            // The game still fills the viewport when native fullscreen is unavailable.
+          });
+        }
+        canvas.focus();
+      });
+
+      document.addEventListener("fullscreenchange", () => {
+        if (!document.fullscreenElement) setExpanded(false);
+      });
+
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !document.fullscreenElement) setExpanded(false);
+      });
+
+      const config = {
+        dataUrl: buildUrl + "/96912a2c0703e5ee94722dc049e2d266.data.unityweb",
+        frameworkUrl: buildUrl + "/dce6b69e0700215389df41e236b29ec5.framework.js.unityweb",
+        codeUrl: buildUrl + "/055a5f3e3b208b84e987684e459e22e9.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "IEScape",
         productVersion: "1.0",
-        showBanner: unityShowBanner,
-        // errorHandler: function(err, url, line) {
-        //    alert("error " + err + " occurred at line " + line);
-        //    // Return 'true' if you handled this error and don't want Unity
-        //    // to process it further, 'false' otherwise.
-        //    return true;
-        // },
+        showBanner(message, type) {
+          if (type === "error") showError(message);
+          else console.warn(message);
+        },
       };
 
-      // By default, Unity keeps WebGL canvas render target size matched with
-      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
-      // Set this to false if you want to decouple this synchronization from
-      // happening inside the engine, and you would instead like to size up
-      // the canvas DOM size and WebGL render target sizes yourself.
-      // config.matchWebGLToCanvasSize = false;
-
-      // If you would like all file writes inside Unity Application.persistentDataPath
-      // directory to automatically persist so that the contents are remembered when
-      // the user revisits the site the next time, uncomment the following line:
-      // config.autoSyncPersistentDataPath = true;
-      // This autosyncing is currently not the default behavior to avoid regressing
-      // existing user projects that might rely on the earlier manual
-      // JS_FileSystem_Sync() behavior, but in future Unity version, this will be
-      // expected to change.
-
-      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        // Mobile device style: fill the whole browser client area with the game canvas:
-
-        var meta = document.createElement('meta');
-        meta.name = 'viewport';
-        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
-        document.getElementsByTagName('head')[0].appendChild(meta);
-        document.querySelector("#unity-container").className = "unity-mobile";
-        canvas.className = "unity-mobile";
-
-        // To lower canvas resolution on mobile devices to gain some
-        // performance, uncomment the following line:
-        // config.devicePixelRatio = 1;
-
-
-      } else {
-        // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
-        canvas.style.width = "960px";
-        canvas.style.height = "600px";
-      }
-
-      document.querySelector("#unity-loading-bar").style.display = "block";
-
-      var script = document.createElement("script");
-      script.src = loaderUrl;
-      script.onload = () => {
-        createUnityInstance(canvas, config, (progress) => {
-          document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
-              }).then((unityInstance) => {
-                document.querySelector("#unity-loading-bar").style.display = "none";
-                document.querySelector("#unity-fullscreen-button").onclick = () => {
-                  unityInstance.SetFullscreen(1);
-                };
-
-              }).catch((message) => {
-                alert(message);
-              });
-            };
-
-      document.body.appendChild(script);
-
+      const loader = document.createElement("script");
+      loader.src = buildUrl + "/93e20d4f8db3b39202978b29b76ca97d.loader.js";
+      loader.onerror = showError;
+      loader.onload = async () => {
+        try {
+          await createUnityInstance(canvas, config, value => {
+            progress.value = value;
+          });
+          loading.hidden = true;
+          fullscreen.hidden = false;
+        } catch (message) {
+          showError(message);
+        }
+      };
+      document.body.appendChild(loader);
     </script>
   </body>
 </html>
