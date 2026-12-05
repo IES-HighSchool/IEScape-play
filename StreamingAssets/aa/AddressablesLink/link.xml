@@ -1,5 +1,6 @@
 <linker>
   <assembly fullname="Elringus.Naninovel.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="Naninovel.BacklogMessageUI" preserve="all" />
     <type fullname="Naninovel.FX.Animate" preserve="all" />
     <type fullname="Naninovel.FX.Blur" preserve="all" />
     <type fullname="Naninovel.FX.DepthOfField" preserve="all" />
@@ -20,6 +21,8 @@
     <type fullname="Naninovel.ScriptableLabeledButton" preserve="all" />
     <type fullname="Naninovel.UI.AuthorImage" preserve="all" />
     <type fullname="Naninovel.UI.AuthorNameTMProPanel" preserve="all" />
+    <type fullname="Naninovel.UI.BacklogCloseButton" preserve="all" />
+    <type fullname="Naninovel.UI.BacklogPanel" preserve="all" />
     <type fullname="Naninovel.UI.ChatMessage" preserve="all" />
     <type fullname="Naninovel.UI.ChatPrinterPanel" preserve="all" />
     <type fullname="Naninovel.UI.ChoiceHandlerButton" preserve="all" />
@@ -41,6 +44,7 @@
     <type fullname="Naninovel.UI.ControlPanelTitleButton" preserve="all" />
     <type fullname="Naninovel.UI.EngineVersionText" preserve="all" />
     <type fullname="Naninovel.UI.FloatingTextPrinterPanel" preserve="all" />
+    <type fullname="Naninovel.UI.FocusOnSubmit" preserve="all" />
     <type fullname="Naninovel.UI.FontChanger" preserve="all" />
     <type fullname="Naninovel.UI.FontSizes" preserve="all" />
     <type fullname="Naninovel.UI.GameSettingsAutoDelaySlider" preserve="all" />
@@ -89,6 +93,8 @@
     <type fullname="Naninovel.UI.TypingIndicator" preserve="all" />
     <type fullname="Naninovel.UI.UIEvents" preserve="all" />
     <type fullname="Naninovel.UI.VariableInputPanel" preserve="all" />
+    <type fullname="Naninovel.BacklogMessageUI/OnAuthorChangedEvent" preserve="nothing" serialized="true" />
+    <type fullname="Naninovel.BacklogMessageUI/OnMessageChangedEvent" preserve="nothing" serialized="true" />
     <type fullname="Naninovel.BoolUnityEvent" preserve="nothing" serialized="true" />
     <type fullname="Naninovel.ColorUnityEvent" preserve="nothing" serialized="true" />
     <type fullname="Naninovel.CommandLine" preserve="nothing" serialized="true" />
@@ -97,6 +103,7 @@
     <type fullname="Naninovel.Commands.ExitToTitle" preserve="nothing" serialized="true" />
     <type fullname="Naninovel.Commands.Goto" preserve="nothing" serialized="true" />
     <type fullname="Naninovel.Commands.HidePrinter" preserve="nothing" serialized="true" />
+    <type fullname="Naninovel.Commands.ModifyCharacter" preserve="nothing" serialized="true" />
     <type fullname="Naninovel.Commands.PlaySfx" preserve="nothing" serialized="true" />
     <type fullname="Naninovel.Commands.PrintText" preserve="nothing" serialized="true" />
     <type fullname="Naninovel.Commands.RequireChoice" preserve="nothing" serialized="true" />
@@ -128,9 +135,15 @@
     <type fullname="Naninovel.UI.ToastAppearance/TextChangedEvent" preserve="nothing" serialized="true" />
   </assembly>
   <assembly fullname="IESAssembly, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="IES.Narrative.DialoguePortrait" preserve="all" />
+    <type fullname="IES.Narrative.DialogueSettingsButton" preserve="all" />
     <type fullname="IES.Narrative.TitleGalleryButton" preserve="all" />
+    <type fullname="IES.Narrative.TitleResumeButton" preserve="all" />
+    <type fullname="IES.Narrative.ChooseNicknameCommand" preserve="nothing" serialized="true" />
     <type fullname="IES.Narrative.EndExploreCommand" preserve="nothing" serialized="true" />
     <type fullname="IES.Narrative.ExploreCommand" preserve="nothing" serialized="true" />
+    <type fullname="IES.Narrative.GameOverCommand" preserve="nothing" serialized="true" />
+    <type fullname="IES.Narrative.NumberCodeCommand" preserve="nothing" serialized="true" />
     <type fullname="IES.Narrative.SupervisorCommand" preserve="nothing" serialized="true" />
   </assembly>
   <assembly fullname="Unity.Addressables, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all">

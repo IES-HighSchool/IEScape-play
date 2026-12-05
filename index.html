@@ -3,138 +3,30 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#0a0e16">
+    <meta name="theme-color" content="#080c13">
     <title>IEScape</title>
     <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="style.css">
     <style>
-      :root {
-        color-scheme: dark;
-        --page: #0a0e16;
-        --panel: #121a27;
-        --border: #303b4d;
-        --text: #e9edf5;
-        --muted: #b3bfd1;
-        --accent: #d6b483;
-        font-family: system-ui, "Malgun Gothic", sans-serif;
-      }
-
-      * { box-sizing: border-box; }
-      [hidden] { display: none; }
-
-      body {
-        min-height: 100vh;
-        min-height: 100dvh;
-        margin: 0;
-        padding: clamp(12px, 3vw, 28px);
-        display: grid;
-        place-items: center;
-        background: var(--page);
-        color: var(--text);
-      }
-
-      main {
-        width: min(100%, 1152px);
-        width: min(100%, 1152px, max(320px, calc((100dvh - 108px) * 1.6)));
-      }
-
-      .game-actions {
-        min-height: 44px;
-        display: flex;
-        justify-content: flex-end;
-        align-items: flex-start;
-      }
-
-      button {
-        padding: 0.45rem 0.8rem;
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        background: var(--panel);
-        color: var(--text);
-        font: inherit;
-        font-size: 0.85rem;
-        font-weight: 600;
-        cursor: pointer;
-      }
-
-      button:hover { border-color: var(--muted); }
-      button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-
-      .game-frame {
-        position: relative;
-        aspect-ratio: 960 / 600;
-        overflow: hidden;
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        background: #080c13;
-      }
-
-      main.is-expanded {
-        --viewport-width: calc(100vw - 24px);
-        --viewport-height: calc(100dvh - 68px);
-        position: fixed;
-        inset: 0;
-        z-index: 1;
-        display: grid;
-        grid-template-rows: 44px minmax(0, 1fr);
-        width: 100%;
-        height: 100%;
-        padding: 12px;
-        background: var(--page);
-      }
-
-      .is-expanded .game-frame {
-        display: grid;
-        place-items: center;
-        aspect-ratio: auto;
-        border: 0;
-        border-radius: 0;
-      }
-
-      canvas {
-        display: block;
-        width: 100%;
-        height: 100%;
-        background: #080c13;
-      }
-
-      .is-expanded canvas {
-        width: min(var(--viewport-width), calc(var(--viewport-height) * 1.6));
-        height: min(var(--viewport-height), calc(var(--viewport-width) * 0.625));
-      }
-
-      .game-loading {
-        position: absolute;
-        inset: 0;
-        display: grid;
-        place-content: center;
-        justify-items: center;
-        gap: 0.75rem;
-        padding: 1rem;
-        background: #080c13;
-        color: var(--muted);
-        text-align: center;
-      }
-
-      .game-loading[hidden] { display: none; }
-      .game-loading p { margin: 0; }
-      progress { width: min(48vw, 15rem); height: 0.4rem; accent-color: var(--accent); }
-      .game-error { margin: 0.75rem 0 0; color: #f0b8b0; }
+      :root { --game-ratio: 1.6; }
     </style>
   </head>
   <body>
     <main id="game-shell" aria-label="IEScape">
-      <div class="game-actions">
-        <button id="fullscreen-button" type="button" aria-pressed="false" hidden>전체 화면</button>
-      </div>
-      <div class="game-frame">
-        <canvas id="unity-canvas" width="960" height="600" tabindex="-1" aria-label="IEScape 게임 화면"></canvas>
-        <div id="loading" class="game-loading" role="status">
-          <p>게임 불러오는 중</p>
-          <progress id="loading-progress" max="1" value="0" aria-label="게임 로딩 진행률"></progress>
+      <div class="game-surface">
+        <div class="game-frame">
+          <canvas id="unity-canvas" width="960" height="600" tabindex="-1" aria-label="IEScape 게임 화면"></canvas>
+          <div id="loading" class="game-message" role="status">
+            <p>게임 불러오는 중</p>
+            <progress id="loading-progress" max="1" value="0" aria-label="게임 로딩 진행률"></progress>
+          </div>
+          <p id="game-error" class="game-message" role="alert" hidden></p>
+          <noscript><p class="game-message">게임을 실행하려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+        </div>
+        <div class="game-actions">
+          <button id="fullscreen-button" type="button" aria-pressed="false" hidden>전체 화면</button>
         </div>
       </div>
-      <p id="game-error" class="game-error" role="alert" hidden></p>
-      <noscript><p class="game-error">게임을 실행하려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
     </main>
     <script>
       const canvas = document.getElementById("unity-canvas");
@@ -175,7 +67,7 @@
             // The game still fills the viewport when native fullscreen is unavailable.
           });
         }
-        canvas.focus();
+        canvas.focus({ preventScroll: true });
       });
 
       document.addEventListener("fullscreenchange", () => {
@@ -187,9 +79,9 @@
       });
 
       const config = {
-        dataUrl: buildUrl + "/96912a2c0703e5ee94722dc049e2d266.data.unityweb",
-        frameworkUrl: buildUrl + "/dce6b69e0700215389df41e236b29ec5.framework.js.unityweb",
-        codeUrl: buildUrl + "/055a5f3e3b208b84e987684e459e22e9.wasm.unityweb",
+        dataUrl: buildUrl + "/e939b3d824acbd1e14f012578a60dde5.data.unityweb",
+        frameworkUrl: buildUrl + "/505c5cbff8254a1b689ce815d01685d6.framework.js.unityweb",
+        codeUrl: buildUrl + "/164877a0fcd12ccde1e2a29bf407993a.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "IEScape",
@@ -201,7 +93,7 @@
       };
 
       const loader = document.createElement("script");
-      loader.src = buildUrl + "/93e20d4f8db3b39202978b29b76ca97d.loader.js";
+      loader.src = buildUrl + "/a0072fb958bd8d399386669864c02548.loader.js";
       loader.onerror = showError;
       loader.onload = async () => {
         try {
